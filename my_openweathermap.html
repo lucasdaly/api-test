@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dynamic Weather Table - OpenWeatherMap</title>
+
+
+  <style>
+    /* Style the table*/
+    table {
+      border-collapse: collapse;
+      width: 80%;
+      margin: 20px auto;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background-color: #f2f2f2;
+    }
+    caption {
+      font-size: 1.5em;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1 style="text-align: center;">Current Temperature of Major Cities</h1>
+  
+  <!-- The table that will display the weather data -->
+  <table id="weatherTable">
+    <caption>Weather Data (OpenWeatherMap)</caption>
+    <thead>
+      <tr>
+        <th>City</th>
+        <th>Temperature (&deg;C)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Rows will be inserted here -->
+    </tbody>
+  </table>
+  
+  <script>
+    const apiKey = '5772a52d5d3e10bafa350364bc3009d0';
+
+    // 2. List of 10 major cities to display
+    const cities = [
+      'New York', 'London', 'Tokyo', 'Paris', 
+      'Moscow', 'Sydney', 'Beijing', 'Mumbai', 
+      'Sao Paulo', 'Cairo'
+    ];
+
+    async function fetchWeather(city) {
+      // Build the URL using template literals and encode the city name to be safe in URLs
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&units=metric&appid=${apiKey}`;
+      
+      try {
+        const response = await fetch(url);
+
+        // If the API returns a non-200 HTTP status code, we throw an error
+        if (!response.ok) {
+          throw new Error(`Error fetching data for ${city} (status ${response.status})`);
+        }
+
+        // Parse the JSON body of the response
+        const data = await response.json();
+
+        // data.main.temp contains the current temperature
+        return data.main.temp;
+      } catch (error) {
+        console.error(error);
+        return 'N/A';
+      }
+    }
+    async function populateTable() {
+      // Get a reference to the <tbody> of the table
+      const tableBody = document.querySelector('#weatherTable tbody');
+      
+      for (const city of cities) {
+        // Fetch the current temperature for the city
+        const temperature = await fetchWeather(city);
+        
+        // Create a new row and cells for city and temperature
+        const row = document.createElement('tr');
+        
+        const cityCell = document.createElement('td');
+        cityCell.textContent = city;
+
+        const tempCell = document.createElement('td');
+        // If we have a numeric temperature, format it to 1 decimal place
+        tempCell.textContent = (typeof temperature === 'number')
+          ? temperature.toFixed(1)
+          : temperature; // 'N/A' or other string
+        
+        // Append cells to the row
+        row.appendChild(cityCell);
+        row.appendChild(tempCell);
+        
+        // Append the row to the table body
+        tableBody.appendChild(row);
+      }
+    }
+
+    // When the window finishes loading, start populating the table
+    window.onload = populateTable;
+  </script>
+</body>
+</html>
